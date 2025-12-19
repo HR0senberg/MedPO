@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>МедПо — Первая помощь (MVP)</title>
+  <meta name="theme-color" content="#ef4444" />
+  
+  <style>
+    :root{
+      --scale: 2;
+
+      --bg: #0b1220;
+      --bg2: #070c16;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.04);
+      --border: rgba(255,255,255,.10);
+      --text: #f8fafc;
+      --muted: rgba(248,250,252,.72);
+
+      --primary: #38bdf8;
+      --primary2: #0ea5e9;
+
+      --danger: #ef4444;
+      --danger2: #dc2626;
+
+      --ok: #22c55e;
+      --warn: #f59e0b;
+
+      --radius: calc(18px * var(--scale));
+      --radius-sm: calc(14px * var(--scale));
+      --shadow: 0 10px 28px rgba(0,0,0,.35);
+
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --tap: calc(48px * var(--scale));
+    }
+
+    *{box-sizing:border-box}
+    html,
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background: linear-gradient(120deg,
+        #0b1220,
+        #0f1e3a,
+        #0b2a2f,
+        #0b1220
+      );
+      background-size: 400% 400%;
+      animation: calmGradient 22s ease-in-out infinite;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    @keyframes calmGradient{
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      body{ animation: none; }
+    }
+
+    body{
+      margin:0;
+      font-family:var(--font);
+      font-size: calc(16px * var(--scale));
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 12% -10%, rgba(239,68,68,.16), transparent 60%),
+        radial-gradient(1000px 700px at 105% 15%, rgba(56,189,248,.12), transparent 55%),
+        radial-gradient(900px 700px at 25% 110%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a{color:inherit;text-decoration:none}
+    h1,h2,h3{margin:0; letter-spacing:-0.02em}
+    h1{font-size:clamp(40px, 2.4vw, 56px)}
+    h2{font-size:clamp(32px, 2vw, 40px)}
+    p{margin:8px 0 0; color:var(--muted); line-height:1.5}
+
+    /* Safe areas */
+    .safe{
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+    }
+
+    /* App container */
+    #app{
+      width: 100%;
+      min-height: 100vh;
+
+      max-width: 100%;
+      margin: 0 auto;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* Top bar */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7,12,22,.72);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbarInner{
+      display:flex;
+      align-items:center;
+      gap: calc(12px * var(--scale));
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: 10px;
+    }
+    .logo{
+      width:34px;height:34px;border-radius:12px;
+      background: radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.35), transparent 55%),
+                  linear-gradient(135deg, var(--danger), #fb7185);
+      box-shadow: 0 12px 26px rgba(239,68,68,.22);
+      flex: 0 0 auto;
+    }
+    .brand{
+      display:flex; align-items:center; gap: calc(10px * var(--scale));
+      min-width:0; flex:1;
+    }
+    .brandTitle{display:flex; flex-direction:column; min-width:0}
+    .brandTitle strong{
+      font-size: calc(14px * var(--scale)); line-height:1.1;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .brandTitle span{
+      font-size: calc(12px * var(--scale)); color:var(--muted);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+
+    /* Cards */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      padding: calc(14px * var(--scale));
+      margin: calc(12px * var(--scale)) 0;
+      box-shadow: var(--shadow);
+    }
+    .cardSoft{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: none;
+    }
+
+    /* Layout helpers */
+    .row{display:flex; gap: calc(10px * var(--scale)); flex-wrap:wrap}
+    .grid{display:grid; grid-template-columns:1fr; gap:10px}
+    .grid.two{grid-template-columns:1fr 1fr}
+    .col{min-width:0}
+    .split{display:block}
+    .page{display:block}
+
+    /* Buttons */
+    .btn{
+      width:100%;
+      min-height: var(--tap);
+      padding: calc(13px * var(--scale)) calc(14px * var(--scale));
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      font-size: calc(16px * var(--scale));
+      cursor: pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: calc(10px * var(--scale));
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover{background: rgba(255,255,255,.08)}
+    .btn:active{transform: translateY(1px)}
+    .btn:focus{outline:none}
+    .btn:focus-visible{outline:2px solid rgba(56,189,248,.55); outline-offset:2px}
+    .btn[disabled]{opacity:.55; cursor:not-allowed}
+
+    .btnSmall{
+      min-height: 42px;
+      padding: calc(10px * var(--scale)) calc(12px * var(--scale));
+      border-radius: var(--radius-sm);
+      font-size: calc(14px * var(--scale));
+      width:auto;
+    }
+    .btnGhost{background: transparent}
+    .btnPrimary{
+      border-color: rgba(56,189,248,.30);
+      background: linear-gradient(135deg, rgba(56,189,248,.20), rgba(255,255,255,.06));
+    }
+    .btnDanger{
+      justify-content:center;
+      text-align:center;
+      font-weight: 800;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--danger), var(--danger2));
+      box-shadow: 0 16px 34px rgba(239,68,68,.20);
+    }
+
+    .chev{opacity:.7}
+
+    /* Inputs */
+    .input{
+      width:100%;
+      min-height: var(--tap);
+      padding: calc(12px * var(--scale)) calc(14px * var(--scale));
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-size: calc(16px * var(--scale));
+      outline:none;
+    }
+    .input:focus{border-color: rgba(56,189,248,.45); box-shadow: 0 0 0 3px rgba(56,189,248,.18)}
+    .input::placeholder{color: rgba(248,250,252,.55)}
+
+    /* Tags / chips */
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: calc(7px * var(--scale)) calc(10px * var(--scale));
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(248,250,252,.86);
+      font-size: 12px;
+    }
+    .tagDanger{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10)}
+    .tagOk{border-color: rgba(34,197,94,.30); background: rgba(34,197,94,.10)}
+    .tagWarn{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.10)}
+    .chipRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .chip{
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(248,250,252,.86);
+      padding: calc(8px * var(--scale)) calc(10px * var(--scale));
+      font-size: calc(13px * var(--scale));
+      cursor:pointer;
+      user-select:none;
+    }
+    .chipActive{
+      border-color: rgba(56,189,248,.45);
+      background: rgba(56,189,248,.14);
+    }
+
+    ol,ul{margin: 10px 0 0 18px; padding:0}
+    li{margin: calc(8px * var(--scale)) 0; font-size: calc(16px * var(--scale)); line-height:1.45}
+    pre.mono{font-family:var(--mono); font-size: 12px; color: var(--muted); white-space: pre-wrap; margin:10px 0 0}
+
+    /* Mobile sticky CTA */
+    .bottomBar{
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      margin-top: 14px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(7,12,22,0), rgba(7,12,22,.82) 35%, rgba(7,12,22,.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .bottomBarInner{padding: 10px 0 0}
+
+    /* Desktop: two-pane shell */
+    @media (min-width: 1280px){
+      .page{
+        display:grid;
+        grid-template-columns: 1.25fr .75fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .split{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .grid.three{grid-template-columns: 1fr 1fr 1fr}
+      .listShell{
+        display:grid;
+        grid-template-columns: 420px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .stickyCol{
+        position: sticky;
+        top: calc(68px + env(safe-area-inset-top));
+      }
+      .bottomBar{
+        position: sticky;
+        top: calc(68px + env(safe-area-inset-top));
+        bottom: auto;
+        background: transparent;
+        padding-bottom: 0;
+        margin-top: 0;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .bottomBarInner{padding:0}
+      .btnSmall{min-height: 40px}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .btn{transition:none}
+    }
+  
+/* --- Adaptive buttons --- */
+.btn{
+  width: 100%;
+  max-width: 100%;
+}
+
+.row{
+  display:flex;
+  flex-direction: column;
+  gap: calc(10px * var(--scale));
+}
+
+@media (min-width: 640px){
+  .row{
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .row .btn{
+    flex: 1 1 220px;
+    min-width: 220px;
+  }
+}
+
+@media (min-width: 1280px){
+  .row .btn{
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+/* Button priority */
+.btnDanger{ order: -1; }
+@media (min-width: 640px){
+  .btnDanger{ order: 0; }
+}
+
+/* Footer */
+.footer{
+  margin-top: calc(24px * var(--scale));
+  padding: calc(12px * var(--scale)) 0;
+  text-align:center;
+  font-size: calc(12px * var(--scale));
+  color: var(--muted);
+  opacity: .7;
+}
+
+
+/* --- Full-area button layouts --- */
+.fullHeight{
+  min-height: calc(100vh - 84px - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+}
+
+.fill{ flex: 1 1 auto; }
+
+.gridFill{
+  display: grid;
+  gap: calc(10px * var(--scale));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  align-content: stretch;
+}
+
+.gridFill .btn{
+  height: 100%;
+  min-height: calc(56px * var(--scale));
+}
+
+/* Make cards with main grids stretch */
+.cardFill{
+  display:flex;
+  flex-direction:column;
+}
+.cardFill .fill{ flex: 1 1 auto; }
+
+@media (min-width: 900px){
+  .gridFill{
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  }
+}
+
+</style>
+
+</head>
+<body>
+  <div id="app" class="safe"></div>
+
+  <script>
+  // =========================
+  // Data: algorithms (JSON-like)
+  // =========================
+  const ALGORITHMS = {
+    "cpr_aed": {
+      id: "cpr_aed",
+      title: "Без сознания / нет нормального дыхания (CPR + AED)",
+      disclaimer: "Приложение не заменяет врача. Если есть угроза жизни — звоните 112.",
+      entry: "q_safe",
+      nodes: {
+        q_safe: {
+          type: "question",
+          text: "Место безопасно для вас?",
+          answers: [
+            { value: "yes", label: "Да", next: "q_conscious" },
+            { value: "no", label: "Нет", next: "a_scene_unsafe" },
+            { value: "unknown", label: "Не знаю", next: "q_conscious" }
+          ]
+        },
+        a_scene_unsafe: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Есть опасность для спасателя/пострадавшего." },
+          steps: [
+            "Отойдите в безопасное место.",
+            "Если возможно — попросите окружающих помочь и вызвать 112.",
+            "Не рискуйте собой. Помощь оказывайте только когда безопасно."
+          ],
+          donts: [
+            "Не входите в опасную зону.",
+            "Не приближайтесь к источнику огня, дыма, электричества, агрессии."
+          ],
+          dispatcher: [
+            "Где вы находитесь (адрес/ориентиры)?",
+            "Что произошло и какая опасность?",
+            "Сколько пострадавших?"
+          ],
+          stop: [
+            "Вы в безопасности и можете продолжить оказание помощи.",
+            "Прибыла экстренная служба и взяла ситуацию под контроль."
+          ]
+        },
+        q_conscious: {
+          type: "question",
+          text: "Пострадавший в сознании?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_monitor" },
+            { value: "no", label: "Нет", next: "q_breathing" },
+            { value: "unknown", label: "Не знаю", next: "q_breathing" }
+          ]
+        },
+        q_breathing: {
+          type: "question",
+          text: "Дышит нормально?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_recovery" },
+            { value: "no", label: "Нет", next: "a_cpr" },
+            { value: "unknown", label: "Не знаю", next: "a_cpr" }
+          ]
+        },
+        a_cpr: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Без сознания и нет нормального дыхания." },
+          steps: [
+            "Попросите кого-то вызвать 112 и принести AED (если есть). Если вы один — звоните 112 на громкой связи.",
+            "Начните компрессии грудной клетки: центр груди, руки прямые, давите сильно и быстро.",
+            "Если умеете и готовы — добавьте искусственные вдохи, иначе продолжайте компрессии.",
+            "Если есть AED: включите, приклейте электроды как показано, следуйте голосовым подсказкам, не касайтесь пострадавшего во время анализа/разряда.",
+            "Продолжайте до прибытия помощи или появления нормального дыхания."
+          ],
+          donts: [
+            "Не прекращайте компрессии без необходимости.",
+            "Не трясите пострадавшего и не тратьте время на длительные проверки.",
+            "Не касайтесь пострадавшего во время работы AED (анализ/разряд)."
+          ],
+          timer: { label: "Цикл CPR: 2 минуты", seconds: 120, repeat: true },
+          dispatcher: [
+            "Точный адрес/место и ориентиры.",
+            "Пострадавший без сознания, дыхание не нормальное/отсутствует.",
+            "Я начинаю CPR. Есть/нет AED."
+          ],
+          stop: [
+            "Пострадавший начал нормально дышать и пришёл в сознание/стабилен.",
+            "Прибыла помощь и вы передали пострадавшего.",
+            "Вы физически не можете продолжать или стало опасно."
+          ]
+        },
+        a_recovery: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Без сознания, но дышит." },
+          steps: [
+            "Вызовите 112 (или попросите кого-то).",
+            "Положите пострадавшего в устойчивое боковое положение.",
+            "Постоянно контролируйте дыхание до прибытия помощи."
+          ],
+          donts: [
+            "Не давайте еду/воду.",
+            "Не оставляйте без наблюдения."
+          ],
+          dispatcher: [
+            "Где вы находитесь (адрес/ориентиры)?",
+            "Пострадавший без сознания, но дышит.",
+            "Какие травмы/что произошло (если известно)?"
+          ],
+          stop: [
+            "Прибыла помощь.",
+            "Дыхание ухудшилось → переходите к CPR."
+          ]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Оцените состояние и безопасность.",
+            "Если состояние ухудшается или есть тревожные признаки — звоните 112.",
+            "Оставайтесь рядом, наблюдайте."
+          ],
+          donts: [
+            "Не игнорируйте ухудшение состояния.",
+            "Не давайте лекарства (кроме сценариев, где это явно допустимо и уже есть у пострадавшего)."
+          ],
+          dispatcher: [
+            "Если решите звонить: адрес/место, что происходит, состояние пострадавшего."
+          ],
+          stop: [
+            "Ситуация стабилизировалась или прибыла помощь."
+          ]
+        }
+      }
+    },
+
+    "choking": {
+      id: "choking",
+      title: "Подавился (удушье)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_conscious",
+      nodes: {
+        q_conscious: {
+          type: "question",
+          text: "Пострадавший в сознании?",
+          answers: [
+            { value: "yes", label: "Да", next: "q_can_cough" },
+            { value: "no", label: "Нет", next: "a_unconscious" },
+            { value: "unknown", label: "Не знаю", next: "a_unconscious" }
+          ]
+        },
+        q_can_cough: {
+          type: "question",
+          text: "Он/она может эффективно кашлять или говорить?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_cough" },
+            { value: "no", label: "Нет", next: "a_severe" },
+            { value: "unknown", label: "Не знаю", next: "a_severe" }
+          ]
+        },
+        a_cough: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Поощряйте сильный кашель.",
+            "Наблюдайте: если становится хуже — действуйте как при тяжёлом удушье и/или звоните 112."
+          ],
+          donts: [
+            "Не хлопайте по спине, если кашель эффективен.",
+            "Не пытайтесь вслепую доставать предмет изо рта."
+          ],
+          stop: [
+            "Дыхание/речь восстановились или прибыла помощь."
+          ]
+        },
+        a_severe: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Тяжёлое удушье: не может дышать/говорить/кашлять." },
+          steps: [
+            "Попросите кого-то вызвать 112.",
+            "Сделайте до 5 сильных ударов между лопатками (наклоните пострадавшего вперёд).",
+            "Если не помогло — выполните абдоминальные толчки (Хаймлих) у взрослого: до 5 раз.",
+            "Чередуйте 5 ударов по спине и 5 толчков до выхода предмета или потери сознания."
+          ],
+          donts: [
+            "Не делайте абдоминальные толчки младенцам.",
+            "Не пытайтесь доставать предмет «вслепую»."
+          ],
+          stop: [
+            "Предмет вышел и дыхание восстановилось.",
+            "Потеря сознания → переходите к CPR."
+          ]
+        },
+        a_unconscious: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Подозрение на удушье с потерей сознания." },
+          steps: [
+            "Вызовите 112 (громкая связь).",
+            "Начните CPR: компрессии грудной клетки.",
+            "Если видите предмет во рту — аккуратно удалите только видимый (не вслепую).",
+            "Продолжайте CPR до прибытия помощи или восстановления дыхания."
+          ],
+          donts: [
+            "Не делайте попытки «вслепую» вытащить предмет.",
+            "Не прекращайте CPR без причины."
+          ],
+          stop: [
+            "Прибыла помощь.",
+            "Появилось нормальное дыхание."
+          ]
+        }
+      }
+    },
+
+    "bleeding": {
+      id: "bleeding",
+      title: "Сильное кровотечение",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_heavy",
+      nodes: {
+        q_heavy: {
+          type: "question",
+          text: "Кровотечение сильное (льётся/не останавливается)?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_heavy" },
+            { value: "no", label: "Нет", next: "a_mild" },
+            { value: "unknown", label: "Не знаю", next: "a_heavy" }
+          ]
+        },
+        a_heavy: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сильное или неконтролируемое кровотечение." },
+          steps: [
+            "Прижмите рану чистой тканью/бинтом сильным постоянным давлением.",
+            "Добавляйте новые слои сверху, не снимая промокший слой.",
+            "По возможности приподнимите повреждённую конечность.",
+            "Если есть турникет и вы умеете использовать — примените по инструкции (выше раны на конечности)."
+          ],
+          donts: [
+            "Не убирайте промокший слой повязки — кладите следующий поверх.",
+            "Не тратьте время на поиск «идеальной» повязки вместо давления."
+          ],
+          dispatcher: [
+            "Где вы находитесь (адрес/ориентиры)?",
+            "Сильное кровотечение, я оказываю давление/повязку.",
+            "Состояние пострадавшего (в сознании/дышит)."
+          ],
+          stop: [
+            "Кровотечение под контролем и прибыла помощь/передали медработникам.",
+            "Состояние ухудшается → продолжайте давлением и ждите помощь."
+          ]
+        },
+        a_mild: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Наложите чистую повязку и сохраняйте давление.",
+            "Следите за ухудшением состояния. При усилении кровотечения — действуйте как при сильном и звоните 112."
+          ],
+          donts: [
+            "Не загрязняйте рану.",
+            "Не используйте нестерильные материалы без необходимости."
+          ],
+          stop: [
+            "Кровотечение остановилось и состояние стабильное."
+          ]
+        }
+      }
+    },
+
+    "burn": {
+      id: "burn",
+      title: "Ожог",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_burn_type",
+      nodes: {
+        q_burn_type: {
+          type: "question",
+          text: "Это химический/электрический ожог или ожог лица/дыхательных путей?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_cool" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Потенциально опасный ожог (химический/электрический/дыхательные пути/лицо)." },
+          steps: [
+            "Обеспечьте безопасность (при электричестве — не приближайтесь, пока источник не отключён).",
+            "Если химический — осторожно промывайте большим количеством воды, избегая распространения вещества (если безопасно).",
+            "Снимите украшения/часы, если не прилипли.",
+            "Накройте ожог чистой неприлипающей повязкой."
+          ],
+          donts: [
+            "Не наносите масла/мази.",
+            "Не вскрывайте пузыри.",
+            "Не прикладывайте лёд напрямую."
+          ],
+          stop: [
+            "Прибыла помощь."
+          ]
+        },
+        a_cool: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Охлаждайте ожог прохладной проточной водой (без льда) несколько минут.",
+            "Снимите кольца/часы/тесную одежду рядом с ожогом, если не прилипло.",
+            "Накройте чистой неприлипающей повязкой/плёнкой.",
+            "Если ожог большой, у ребёнка, на лице/суставах/гениталиях или состояние ухудшается — звоните 112."
+          ],
+          donts: [
+            "Не наносите масла/кремы/зубную пасту.",
+            "Не вскрывайте пузыри.",
+            "Не прикладывайте лёд напрямую."
+          ],
+          stop: [
+            "Боль уменьшается и состояние стабильное.",
+            "При ухудшении — звоните 112."
+          ]
+        }
+      }
+    },
+
+    "stroke_fast": {
+      id: "stroke_fast",
+      title: "Инсульт (FAST) — подозрение",
+      disclaimer: "Приложение не заменяет врача. При подозрении на инсульт — звоните 112.",
+      entry: "q_fast",
+      nodes: {
+        q_fast: {
+          type: "question",
+          text: "Есть признаки FAST (лицо/рука/речь)?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Подозрение на инсульт (FAST)." },
+          steps: [
+            "Немедленно звоните 112.",
+            "Зафиксируйте время начала симптомов (или когда видели человека нормальным).",
+            "Усадите/уложите удобно, контролируйте дыхание.",
+            "Не давайте еду/питьё."
+          ],
+          donts: [
+            "Не пытайтесь «переждать».",
+            "Не давайте лекарства по собственной инициативе."
+          ],
+          dispatcher: [
+            "Адрес/место и ориентиры.",
+            "Подозрение на инсульт: лицо/рука/речь нарушены.",
+            "Время начала симптомов (или последнее нормальное состояние)."
+          ],
+          stop: [
+            "Прибыла помощь."
+          ]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Если симптомы появятся/усилятся — звоните 112.",
+            "При сомнениях лучше звонить 112, чем ждать."
+          ],
+          donts: [
+            "Не игнорируйте новые симптомы."
+          ],
+          stop: [
+            "Состояние стабильно или вы обратились за медпомощью."
+          ]
+        }
+      }
+    },
+
+    "anaphylaxis": {
+      id: "anaphylaxis",
+      title: "Анафилаксия — подозрение",
+      disclaimer: "Приложение не заменяет врача. При анафилаксии — звоните 112.",
+      entry: "q_severe_allergy",
+      nodes: {
+        q_severe_allergy: {
+          type: "question",
+          text: "Есть быстро нарастающие симптомы (затруднённое дыхание, отёк лица/горла, слабость/обморок)?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call_epi" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call_epi" }
+          ]
+        },
+        a_call_epi: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Подозрение на анафилаксию." },
+          steps: [
+            "Немедленно звоните 112.",
+            "Если у пострадавшего есть автоинъектор адреналина и он/вы умеете — помогите применить согласно инструкции устройства.",
+            "Положение: при слабости/обмороке — лёжа с приподнятыми ногами; при затруднённом дыхании — полусидя.",
+            "Будьте готовы начать CPR при потере сознания и отсутствии нормального дыхания."
+          ],
+          donts: [
+            "Не оставляйте человека одного.",
+            "Не давайте еду/питьё при ухудшении."
+          ],
+          dispatcher: [
+            "Адрес/место и ориентиры.",
+            "Подозрение на анафилаксию: дыхание/отёк/слабость.",
+            "Есть ли автоинъектор адреналина и был ли применён."
+          ],
+          stop: [
+            "Прибыла помощь."
+          ]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: [
+            "Наблюдайте: если появляются/усиливаются симптомы (дыхание, отёк, слабость) — звоните 112.",
+            "Избегайте дальнейшего контакта с возможным аллергеном, если это безопасно."
+          ],
+          donts: [
+            "Не игнорируйте ухудшение."
+          ],
+          stop: [
+            "Состояние стабильно или вы обратились за медпомощью."
+          ]
+        }
+      }
+    },
+
+    "seizure": {
+      id: "seizure",
+      title: "Судороги (приступ)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Судороги/потеря сознания или повторные приступы. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Судороги/потеря сознания или повторные приступы." },
+          steps: ["Уберите опасные предметы вокруг, защитите голову (мягкая подкладка).", "Отмечайте время начала приступа.", "Не удерживайте силой. Ослабьте тесную одежду у шеи.", "После прекращения судорог — проверьте дыхание, при нормальном дыхании уложите в устойчивое боковое положение.", "Если приступ длится >5 минут, повторяется, человек беременна/ребёнок/травма головы, или дыхание нарушено — звоните 112."],
+          donts: ["Не вставляйте предметы в рот и не пытайтесь «разжать зубы».", "Не давайте воду/еду/лекарства до полного восстановления сознания.", "Не удерживайте конечности."],
+          dispatcher: ["Адрес/ориентиры.", "Судороги, длительность, сколько приступов.", "Дышит ли сейчас, есть ли травмы?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не вставляйте предметы в рот и не пытайтесь «разжать зубы».", "Не давайте воду/еду/лекарства до полного восстановления сознания."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "chest_pain": {
+      id: "chest_pain",
+      title: "Боль в груди (подозрение на инфаркт)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Боль/давление в груди, одышка, холодный пот, тошнота. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Боль/давление в груди, одышка, холодный пот, тошнота." },
+          steps: ["Прекратите нагрузку, усадите/уложите в удобное положение (полусидя).", "Сразу звоните 112 при сильной/новой/необычной боли или одышке.", "Успокойте, обеспечьте доступ воздуха, ослабьте тесную одежду.", "Если человек потерял сознание и не дышит нормально — начните CPR."],
+          donts: ["Не заставляйте идти/подниматься по лестнице.", "Не давайте еду/алкоголь.", "Не откладывайте вызов 112 при подозрении."],
+          dispatcher: ["Адрес/ориентиры.", "Боль в груди/одышка, возраст (примерно).", "Когда началось, есть ли сознание/дыхание?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не заставляйте идти/подниматься по лестнице.", "Не давайте еду/алкоголь."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "asthma": {
+      id: "asthma",
+      title: "Приступ астмы/одышка",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Затруднённое дыхание, свистящее дыхание, говорит с трудом. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Затруднённое дыхание, свистящее дыхание, говорит с трудом." },
+          steps: ["Усадите человека, наклон слегка вперёд, успокойте.", "Помогите использовать его/её ингалятор по инструкции (если есть).", "Если не становится лучше быстро, человек не может говорить, синюшность, или это первый сильный приступ — звоните 112."],
+          donts: ["Не укладывайте на спину при выраженной одышке.", "Не оставляйте одного."],
+          dispatcher: ["Адрес/ориентиры.", "Сильная одышка/астма, использован ли ингалятор.", "Сознание/дыхание."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не укладывайте на спину при выраженной одышке.", "Не оставляйте одного."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "fainting": {
+      id: "fainting",
+      title: "Обморок",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Кратковременная потеря сознания/слабость. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Кратковременная потеря сознания/слабость." },
+          steps: ["Если человек падает — постарайтесь обезопасить падение.", "Проверьте дыхание. Если не дышит нормально — звоните 112 и начинайте CPR.", "Если дышит — уложите на спину, приподнимите ноги на 20–30 см, обеспечьте свежий воздух.", "Когда придёт в себя — не поднимать резко, дать время восстановиться."],
+          donts: ["Не давайте есть/пить сразу.", "Не трясите и не бейте по щекам."],
+          dispatcher: ["Адрес/ориентиры.", "Был обморок, сейчас дышит/в сознании?", "Есть ли травмы при падении?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не давайте есть/пить сразу.", "Не трясите и не бейте по щекам."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "hypoglycemia": {
+      id: "hypoglycemia",
+      title: "Гипогликемия (низкий сахар) у диабетика",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Потливость, дрожь, спутанность, слабость. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Потливость, дрожь, спутанность, слабость." },
+          steps: ["Если человек в сознании и может глотать — дайте быстрые углеводы: сладкий сок/глюкозу/сахар.", "Через 10–15 минут оцените состояние; при улучшении — дать перекус (медленные углеводы).", "Если человек без сознания, судороги или не может глотать — звоните 112. Контролируйте дыхание."],
+          donts: ["Не давайте еду/питьё человеку без сознания.", "Не колите инсулин."],
+          dispatcher: ["Адрес/ориентиры.", "Подозрение на гипогликемию, диабет.", "Сознание/дыхание, что уже дали."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не давайте еду/питьё человеку без сознания.", "Не колите инсулин."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "heatstroke": {
+      id: "heatstroke",
+      title: "Тепловой удар/перегрев",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Высокая температура, спутанность, слабость, возможна потеря сознания. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Высокая температура, спутанность, слабость, возможна потеря сознания." },
+          steps: ["Переместите в тень/прохладу, снимите лишнюю одежду.", "Охлаждайте: обдув, прохладные компрессы, влажная кожа.", "Если спутанность, обморок, судороги или очень плохо — звоните 112."],
+          donts: ["Не давайте алкоголь.", "Не охлаждайте ледяной водой резко (особенно пожилых/детей)."],
+          dispatcher: ["Адрес/ориентиры.", "Перегрев/тепловой удар, сознание.", "Что делаете для охлаждения."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не давайте алкоголь.", "Не охлаждайте ледяной водой резко (особенно пожилых/детей)."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "hypothermia": {
+      id: "hypothermia",
+      title: "Переохлаждение",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Озноб, сонливость, спутанность, холодная кожа. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Озноб, сонливость, спутанность, холодная кожа." },
+          steps: ["Переместите в тепло, снимите мокрую одежду, укройте.", "Согревайте постепенно: сухие слои, тёплое питьё если в сознании.", "Если спутанность усиливается, человек очень вялый, или без сознания — звоните 112."],
+          donts: ["Не растирайте агрессивно кожу.", "Не давайте алкоголь.", "Не согревайте слишком быстро у источника сильного тепла."],
+          dispatcher: ["Адрес/ориентиры.", "Переохлаждение, сознание/дыхание.", "Как долго на холоде, мокрая одежда?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не растирайте агрессивно кожу.", "Не давайте алкоголь."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "drowning": {
+      id: "drowning",
+      title: "Утопление/почти утопление",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Человек был в воде, кашель, одышка, без сознания. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Человек был в воде, кашель, одышка, без сознания." },
+          steps: ["Обеспечьте свою безопасность, извлеките из воды только если безопасно.", "Вызовите 112.", "Проверьте дыхание: если нет нормального — начните CPR.", "Если дышит — согрейте, наблюдайте: ухудшение возможно позже."],
+          donts: ["Не тратьте время на «выдавливание воды».", "Не оставляйте без наблюдения."],
+          dispatcher: ["Адрес/ориентиры.", "Утопление, дышит ли сейчас.", "Как долго был в воде?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не тратьте время на «выдавливание воды».", "Не оставляйте без наблюдения."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "smoke_inhalation": {
+      id: "smoke_inhalation",
+      title: "Вдыхание дыма/угарный газ",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Головная боль, тошнота, слабость, спутанность после дыма/печи. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Головная боль, тошнота, слабость, спутанность после дыма/печи." },
+          steps: ["Выведите на свежий воздух, обеспечьте безопасность (не входите в дым без защиты).", "Звоните 112 при ухудшении, потере сознания, одышке, подозрении на CO.", "Ослабьте одежду, согрейте, наблюдайте."],
+          donts: ["Не возвращайтесь в опасное помещение.", "Не игнорируйте симптомы после воздействия CO."],
+          dispatcher: ["Адрес/ориентиры.", "Подозрение на угарный газ/дым.", "Есть ли сознание/дыхание, сколько пострадавших."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не возвращайтесь в опасное помещение.", "Не игнорируйте симптомы после воздействия CO."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "poisoning": {
+      id: "poisoning",
+      title: "Отравление (неизвестное)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Тошнота, рвота, слабость после подозрительного вещества/еды. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Тошнота, рвота, слабость после подозрительного вещества/еды." },
+          steps: ["При угрозе жизни/потере сознания — звоните 112.", "Если известно вещество — сохраните упаковку/название для врачей.", "Не вызывайте рвоту, если не указано врачом/токсслужбой.", "При попадании на кожу/в глаза — промывайте водой, если безопасно."],
+          donts: ["Не давайте «противоядия» самостоятельно.", "Не смешивайте напитки/уголь без рекомендаций (если человек сонный/рвота — опасно)."],
+          dispatcher: ["Адрес/ориентиры.", "Что могло быть принято/когда.", "Симптомы, сознание/дыхание."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не давайте «противоядия» самостоятельно.", "Не смешивайте напитки/уголь без рекомендаций (если человек сонный/рвота — опасно)."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "opioid_overdose": {
+      id: "opioid_overdose",
+      title: "Передозировка опиоидов (подозрение)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сонливость/без сознания, редкое дыхание, синие губы. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сонливость/без сознания, редкое дыхание, синие губы." },
+          steps: ["Немедленно звоните 112.", "Проверьте дыхание: если нет нормального — начните CPR.", "Если есть налоксон и вы обучены — примените по инструкции.", "Оставайтесь рядом, контролируйте дыхание."],
+          donts: ["Не оставляйте человека одного.", "Не пытайтесь «привести в чувство» опасными способами."],
+          dispatcher: ["Адрес/ориентиры.", "Подозрение на передозировку, дыхание редкое/нет.", "Применяли ли налоксон."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не оставляйте человека одного.", "Не пытайтесь «привести в чувство» опасными способами."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "electric_shock": {
+      id: "electric_shock",
+      title: "Поражение электричеством",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Контакт с электричеством, ожоги, обморок. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Контакт с электричеством, ожоги, обморок." },
+          steps: ["Не прикасайтесь к человеку, пока источник не отключён.", "Вызовите 112 при потере сознания, нарушении дыхания, сильных ожогах.", "После отключения — оцените дыхание, при необходимости CPR.", "Охладите ожоги прохладной водой, накройте чистой повязкой."],
+          donts: ["Не трогайте провод/источник голыми руками.", "Не используйте воду рядом с источником тока."],
+          dispatcher: ["Адрес/ориентиры.", "Электротравма, источник отключён?", "Сознание/дыхание, ожоги."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не трогайте провод/источник голыми руками.", "Не используйте воду рядом с источником тока."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "fracture": {
+      id: "fracture",
+      title: "Перелом (подозрение)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сильная боль, деформация, невозможность опоры. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сильная боль, деформация, невозможность опоры." },
+          steps: ["Обеспечьте покой, зафиксируйте конечность в положении как есть (иммобилизация).", "Холод через ткань 10–15 минут, приподнять если возможно.", "Звоните 112 при открытом переломе, сильной боли, деформации, подозрении на травму таза/бедра/позвоночника."],
+          donts: ["Не вправляйте кость.", "Не перемещайте лишний раз при подозрении на травму позвоночника."],
+          dispatcher: ["Адрес/ориентиры.", "Подозрение на перелом, где именно.", "Есть ли кровотечение/деформация/онемение."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не вправляйте кость.", "Не перемещайте лишний раз при подозрении на травму позвоночника."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "sprain": {
+      id: "sprain",
+      title: "Растяжение/ушиб",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Боль, отёк после травмы, но без явной деформации. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Боль, отёк после травмы, но без явной деформации." },
+          steps: ["Покой, холод через ткань, компрессия (эластичный бинт), приподнять конечность.", "Наблюдайте: при нарастании боли, деформации, онемении — обращайтесь за медпомощью/112 при тяжёлом состоянии."],
+          donts: ["Не грейте в первые часы при выраженном отёке.", "Не продолжайте нагрузку через сильную боль."],
+          dispatcher: ["При обращении: где травма, что произошло, нарастает ли отёк/боль."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не грейте в первые часы при выраженном отёке.", "Не продолжайте нагрузку через сильную боль."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "head_injury": {
+      id: "head_injury",
+      title: "Травма головы/сотрясение (подозрение)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Удар головой, головокружение, рвота, сонливость. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Удар головой, головокружение, рвота, сонливость." },
+          steps: ["Оцените сознание и дыхание. При потере сознания/судорогах/рвоте/сильной головной боли — звоните 112.", "Усадите/уложите, обеспечьте покой, наблюдайте.", "Если есть рана — остановите кровотечение мягким давлением."],
+          donts: ["Не оставляйте одного при ухудшении.", "Не давайте алкоголь/успокоительные."],
+          dispatcher: ["Адрес/ориентиры.", "Травма головы, симптомы (рвота/сонливость).", "Сознание/дыхание."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не оставляйте одного при ухудшении.", "Не давайте алкоголь/успокоительные."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "spine_injury": {
+      id: "spine_injury",
+      title: "Подозрение на травму позвоночника",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Падение/ДТП, боль в шее/спине, слабость/онемение. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Падение/ДТП, боль в шее/спине, слабость/онемение." },
+          steps: ["Минимизируйте движения. Не поворачивайте голову/шею.", "Вызовите 112.", "Контролируйте дыхание. Если рвота/угроза аспирации — действуйте осторожно, избегая скручивания."],
+          donts: ["Не усаживайте и не поднимайте без необходимости.", "Не пытайтесь «вправлять»."],
+          dispatcher: ["Адрес/ориентиры.", "Подозрение на травму позвоночника.", "Сознание/дыхание, онемение/слабость?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не усаживайте и не поднимайте без необходимости.", "Не пытайтесь «вправлять»."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "nosebleed": {
+      id: "nosebleed",
+      title: "Носовое кровотечение",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Кровь из носа. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Кровь из носа." },
+          steps: ["Посадите, наклонить немного вперёд.", "Зажмите мягкую часть носа 10 минут, дышать ртом.", "Холод на переносицу/щёки через ткань.", "Если не останавливается >20 минут, травма, очень сильное или человек на антикоагулянтах — обратитесь за медпомощью/112 при плохом состоянии."],
+          donts: ["Не запрокидывайте голову назад.", "Не ковыряйте в носу после остановки."],
+          dispatcher: ["Если звоните: длительность, насколько сильное, травма/лекарства."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не запрокидывайте голову назад.", "Не ковыряйте в носу после остановки."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "eye_chemical": {
+      id: "eye_chemical",
+      title: "Химическое вещество в глаз",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Жжение, покраснение после химии. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Жжение, покраснение после химии." },
+          steps: ["Немедленно промывайте глаз большим количеством чистой воды 10–20 минут.", "Снимите контактные линзы, если легко снимаются.", "Звоните 112/в травмпункт при сильной боли, ухудшении зрения, известной агрессивной химии."],
+          donts: ["Не трите глаз.", "Не нейтрализуйте кислоту/щелочь другими веществами."],
+          dispatcher: ["Что за вещество, сколько промывали, есть ли ухудшение зрения."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не трите глаз.", "Не нейтрализуйте кислоту/щелочь другими веществами."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "burn_sun": {
+      id: "burn_sun",
+      title: "Солнечный ожог",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Покраснение/боль кожи после солнца. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Покраснение/боль кожи после солнца." },
+          steps: ["Уйдите с солнца, охладите кожу прохладной водой/душем.", "Пейте воду, нанесите увлажняющее средство (не масло) при лёгком ожоге.", "Звоните 112/врачу при больших пузырях, у ребёнка, признаках теплового удара."],
+          donts: ["Не вскрывайте пузыри.", "Не используйте лёд напрямую."],
+          dispatcher: ["Если ухудшение: площадь, пузыри, температура/слабость."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не вскрывайте пузыри.", "Не используйте лёд напрямую."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "frostbite": {
+      id: "frostbite",
+      title: "Обморожение",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Бледная/онемевшая кожа после холода. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Бледная/онемевшая кожа после холода." },
+          steps: ["Переместите в тепло, снимите мокрое, укройте.", "Согревайте постепенно (тёплая вода 37–39°C, если доступно).", "Обратитесь за медпомощью при пузырях/чёрной коже/сильной боли."],
+          donts: ["Не растирайте снегом.", "Не грейте у открытого огня/на батарее."],
+          dispatcher: ["Какая область, сколько на холоде, есть ли пузыри."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не растирайте снегом.", "Не грейте у открытого огня/на батарее."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "animal_bite": {
+      id: "animal_bite",
+      title: "Укус животного",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Рана после укуса. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Рана после укуса." },
+          steps: ["Промойте рану водой с мылом, остановите кровотечение давлением.", "Наложите чистую повязку.", "Обратитесь к врачу (прививки от столбняка/бешенства могут быть нужны). При сильном кровотечении — 112."],
+          donts: ["Не накладывайте грязные повязки.", "Не игнорируйте глубокие укусы."],
+          dispatcher: ["Какое животное, где укус, глубина раны, прививки?"],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не накладывайте грязные повязки.", "Не игнорируйте глубокие укусы."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "tick_bite": {
+      id: "tick_bite",
+      title: "Укус клеща",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Клещ присосался. Есть угроза жизни или состояние быстро ухудшается?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Клещ присосался." },
+          steps: ["Удалите клеща аккуратно (пинцетом/спец. устройством) ближе к коже, не раздавливая.", "Обработайте место укуса, вымойте руки.", "Наблюдайте: кольцевидное покраснение, температура, слабость — к врачу."],
+          donts: ["Не прижигайте и не заливайте маслом.", "Не раздавливайте клеща пальцами."],
+          dispatcher: ["Дата/место укуса, симптомы, если есть."],
+          stop: ["Прибыла помощь.", "Если дыхание пропало — начните CPR."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Если состояние стабильное и нет тревожных признаков — обеспечьте покой и наблюдение.", "При ухудшении (дыхание, сознание, сильная боль, повтор симптомов) — звоните 112."],
+          donts: ["Не прижигайте и не заливайте маслом.", "Не раздавливайте клеща пальцами."],
+          stop: ["Состояние стабильно.", "При ухудшении — звоните 112."]
+        }
+      }
+    },
+
+    "cuts_minor": {
+      id: "cuts_minor",
+      title: "Порез/царапина (лёгкая)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Небольшая рана без сильного кровотечения. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Небольшая рана без сильного кровотечения." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: порез/царапина (лёгкая).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "cuts_deep": {
+      id: "cuts_deep",
+      title: "Глубокая рана (безопасность/давление)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Глубокая рана, риск сильного кровотечения. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Глубокая рана, риск сильного кровотечения." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: глубокая рана (безопасность/давление).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "foreign_body_wound": {
+      id: "foreign_body_wound",
+      title: "Инородное тело в ране",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Торчит предмет/осколок в ране. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Торчит предмет/осколок в ране." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: инородное тело в ране.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "burn_chemical": {
+      id: "burn_chemical",
+      title: "Химический ожог (кожа)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Химическое вещество на коже. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Химическое вещество на коже." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: химический ожог (кожа).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "burn_electric": {
+      id: "burn_electric",
+      title: "Электрический ожог",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Ожог после тока/молнии. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Ожог после тока/молнии." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: электрический ожог.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "allergy_mild": {
+      id: "allergy_mild",
+      title: "Аллергия (лёгкая)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сыпь/зуд без одышки и отёка горла. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сыпь/зуд без одышки и отёка горла." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: аллергия (лёгкая).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "vomiting_diarrhea": {
+      id: "vomiting_diarrhea",
+      title: "Рвота/диарея (обезвоживание)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Рвота/понос, риск обезвоживания. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Рвота/понос, риск обезвоживания." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: рвота/диарея (обезвоживание).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "dehydration": {
+      id: "dehydration",
+      title: "Обезвоживание",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сухость, слабость, редкая моча. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сухость, слабость, редкая моча." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: обезвоживание.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "fever_child": {
+      id: "fever_child",
+      title: "Высокая температура у ребёнка",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Лихорадка у ребёнка. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Лихорадка у ребёнка." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: высокая температура у ребёнка.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "croup": {
+      id: "croup",
+      title: "Лающий кашель/круп (ребёнок)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Затруднение вдоха, стридор. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Затруднение вдоха, стридор." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: лающий кашель/круп (ребёнок).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "choking_infant": {
+      id: "choking_infant",
+      title: "Подавился (младенец)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Удушье у младенца. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Удушье у младенца." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: подавился (младенец).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "choking_child": {
+      id: "choking_child",
+      title: "Подавился (ребёнок)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Удушье у ребёнка. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Удушье у ребёнка." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: подавился (ребёнок).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "bleeding_nose_trauma": {
+      id: "bleeding_nose_trauma",
+      title: "Кровотечение после травмы лица",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сильное кровотечение/травма носа. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сильное кровотечение/травма носа." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: кровотечение после травмы лица.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "burn_large": {
+      id: "burn_large",
+      title: "Ожог большой площади",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Большой/глубокий ожог. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Большой/глубокий ожог." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: ожог большой площади.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "shock": {
+      id: "shock",
+      title: "Шок (подозрение)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Холодная липкая кожа, слабость, спутанность. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Холодная липкая кожа, слабость, спутанность." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: шок (подозрение).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "panic_attack": {
+      id: "panic_attack",
+      title: "Паническая атака (исключить опасное)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сильная тревога, учащённое дыхание. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сильная тревога, учащённое дыхание." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: паническая атака (исключить опасное).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "psych_crisis": {
+      id: "psych_crisis",
+      title: "Психологический кризис (угроза себе/другим)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Агрессия/угроза самоповреждения. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Агрессия/угроза самоповреждения." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: психологический кризис (угроза себе/другим).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "dental_avulsion": {
+      id: "dental_avulsion",
+      title: "Выбит зуб",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Зуб выбит после травмы. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Зуб выбит после травмы." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: выбит зуб.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "ear_foreign_body": {
+      id: "ear_foreign_body",
+      title: "Инородное тело в ухе",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Предмет в ухе. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Предмет в ухе." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: инородное тело в ухе.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "foreign_body_eye": {
+      id: "foreign_body_eye",
+      title: "Инородное тело в глазу",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Песчинка/частица в глазу. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Песчинка/частица в глазу." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: инородное тело в глазу.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "burn_airway": {
+      id: "burn_airway",
+      title: "Ожог дыхательных путей",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Ожог лица/копоть/осиплость. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Ожог лица/копоть/осиплость." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: ожог дыхательных путей.", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    },
+
+    "bleeding_tourniquet": {
+      id: "bleeding_tourniquet",
+      title: "Турникет (если умеете)",
+      disclaimer: "Приложение не заменяет врача. При угрозе жизни — звоните 112.",
+      entry: "q_urgent",
+      nodes: {
+        q_urgent: {
+          type: "question",
+          text: "Сильное кровотечение конечности. Есть угроза жизни или быстрое ухудшение?",
+          answers: [
+            { value: "yes", label: "Да", next: "a_call" },
+            { value: "no", label: "Нет", next: "a_monitor" },
+            { value: "unknown", label: "Не знаю", next: "a_call" }
+          ]
+        },
+        a_call: {
+          type: "action",
+          urgency: "call_112",
+          call: { number: "112", reason: "Сильное кровотечение конечности." },
+          steps: ["Оцените сознание и дыхание. При отсутствии нормального дыхания — звоните 112 и начинайте CPR.", "Если состояние быстро ухудшается, есть выраженная одышка, сильная боль, судороги или кровотечение — звоните 112.", "Оставайтесь рядом, обеспечьте безопасность и наблюдайте до прибытия помощи."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          dispatcher: ["Адрес/ориентиры.", "Ситуация: турникет (если умеете).", "Сознание/дыхание, основные симптомы, что уже сделано."],
+          stop: ["Прибыла помощь.", "Состояние стабилизировалось под контролем специалистов."]
+        },
+        a_monitor: {
+          type: "action",
+          urgency: "monitor",
+          steps: ["Обеспечьте покой и безопасность.", "Следите за ухудшением. При сомнениях лучше обратиться за медпомощью.", "Если появляются тревожные признаки — звоните 112."],
+          donts: ["Не оставляйте человека одного при ухудшении.", "Не давайте лекарства по собственной инициативе, если это не предписано врачом."],
+          stop: ["Состояние стабильное.", "Вы обратились за медпомощью при необходимости."]
+        }
+      }
+    }
+
+  };
+
+  const RECOMMENDATIONS = [
+  "Сначала безопасность: не подходите к месту, если есть огонь, ток, газ, агрессия, обрушение.",
+  "Проверьте сознание: громко обратитесь + лёгкое похлопывание по плечу.",
+  "Проверьте дыхание: смотрите грудь, слушайте дыхание, чувствуйте воздух (до 10 сек).",
+  "112 вызывайте раньше, чем позже, если сомневаетесь.",
+  "Опишите адрес точно: город → улица → дом → подъезд/этаж/код/ориентир.",
+  "Не кладите без сознания на спину, если дыхание есть: лучше устойчивое боковое положение.",
+  "Не давайте пить/есть при тошноте, сонливости, спутанности, травме головы.",
+  "Не вынимайте торчащий предмет из раны — фиксируйте вокруг и вызывайте 112.",
+  "Кровотечение: сильное — прямое давление/давящая повязка. Не «протирайте» рану.",
+  "Ожог: охлаждать прохладной водой 10–20 минут. Не мазать маслами/кремами сразу.",
+  "Обморожение: согревать постепенно. Не растирать снегом/жёстко.",
+  "Травма шеи/спины: меньше движений. Не сажать/не поднимать без нужды.",
+  "Судороги: не держать силой. Убрать опасные предметы. Засечь время.",
+  "Удушье: если человек может кашлять — пусть кашляет. Не лезьте в рот вслепую.",
+  "Дети: дозы/лекарства не «на глаз». При ухудшении — 112.",
+  "Аллергия: отёк губ/языка, свистящее дыхание, трудный вдох — 112 немедленно.",
+  "Переохлаждение: укрыть сухо. Тёплое питьё — только если в сознании и глотает.",
+  "Отравление/дым/CO: сначала свежий воздух и безопасность. Не возвращайтесь в помещение.",
+  "Следите за временем: «когда началось» — важно для диспетчера/врачей.",
+  "Оставайтесь рядом: наблюдайте до приезда помощи и сообщайте об изменениях."
+];
+
+
+  // =========================
+  // Helpers
+  // =========================
+  function getNode(algo, id){
+    const n = algo.nodes[id];
+    if(!n) throw new Error("Node not found: " + id);
+    return n;
+  }
+
+  function createEl(tag, attrs={}, children=[]){
+    const el = document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs)){
+      if(v === null || v === undefined) continue;
+      if(k === "class") el.className = v;
+      else if(k === "html") el.innerHTML = v;
+      else if(k === "disabled") el.disabled = !!v;
+      else if(k.startsWith("on") && typeof v === "function"){
+        const evt = k.slice(2);
+        const wrapped = (e)=>{
+          if(el.disabled) return;
+          // guard against accidental double taps/clicks
+          if(window.__medpo_click_busy) return;
+          window.__medpo_click_busy = true;
+          try{ v(e); } finally {
+            setTimeout(()=>{ window.__medpo_click_busy = false; }, 220);
+          }
+        };
+        el.addEventListener(evt, wrapped);
+      }
+      else el.setAttribute(k, v);
+    }
+    for(const ch of children){
+      if(typeof ch === "string") el.appendChild(document.createTextNode(ch));
+      else if(ch) el.appendChild(ch);
+    }
+    return el;
+  }
+
+  function tel112(){ window.location.href = "tel:112"; }
+
+  
+
+  function isWide(){ return window.innerWidth >= 1024; }
+
+  // Категории сценариев (простая эвристика по id/названию)
+  function scenarioCategory(id, title){
+    const t = (title || "").toLowerCase();
+    const s = (id || "").toLowerCase();
+    const has = (k)=> s.includes(k) || t.includes(k);
+
+    if(has("cpr") || has("aed") || has("дых") || has("choking") || has("удуш") || has("asthma") || has("утоп")) return "Дыхание";
+    if(has("bleed") || has("кров") || has("tourniquet") || has("nose")) return "Кровь";
+    if(has("burn") || has("ожог") || has("chemical") || has("electric")) return "Ожоги/химия";
+    if(has("fracture") || has("sprain") || has("dislocation") || has("spine") || has("injury") || has("trauma") || has("wound") || has("перелом") || has("вывих") || has("ушиб")) return "Травмы";
+    if(has("stroke") || has("seizure") || has("headache") || has("concussion") || has("инсульт") || has("судорог") || has("головн")) return "Неврология";
+    if(has("poison") || has("overdose") || has("co") || has("smoke") || has("отрав") || has("угар")) return "Отравления";
+    if(has("child") || has("infant") || has("croup") || has("fever") || has("реб")) return "Дети";
+    return "Другое";
+  }
+
+// =========================
+  // State
+  // =========================
+  const state = {
+    screen: "home", // home | triage | list | run | tips | debug
+    algoId: null,
+    nodeId: null,
+    history: [],
+    _triage: null,
+    listQuery: "",
+    listCategory: "all",
+    listSelected: null,
+    timer: { running:false, remaining:0, interval:null, label:"", repeat:false, seconds:0 }
+  };
+
+  // =========================
+  // Timer
+  // =========================
+  function stopTimer(){
+    if(state.timer.interval) clearInterval(state.timer.interval);
+    state.timer.interval = null;
+    state.timer.running = false;
+  }
+
+  function startTimer(seconds, label, repeat=false){
+    stopTimer();
+    state.timer.seconds = seconds;
+    state.timer.remaining = seconds;
+    state.timer.label = label;
+    state.timer.repeat = repeat;
+    state.timer.running = true;
+    state.timer.interval = setInterval(()=>{
+      state.timer.remaining -= 1;
+      if(state.timer.remaining <= 0){
+        if(state.timer.repeat){
+          state.timer.remaining = state.timer.seconds;
+          if(navigator.vibrate) navigator.vibrate(30);
+        } else {
+          stopTimer();
+        }
+      }
+      render();
+    }, 1000);
+  }
+
+  function formatTime(s){
+    const m = Math.floor(s/60);
+    const r = s%60;
+    return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
+  }
+
+  // =========================
+  // Debug validate
+  // =========================
+  function validateAlgorithms(){
+    const errors = [];
+    for(const [id, algo] of Object.entries(ALGORITHMS)){
+      if(!algo.entry || !algo.nodes) errors.push(`${id}: missing entry/nodes`);
+      if(!algo.nodes[algo.entry]) errors.push(`${id}: entry node '${algo.entry}' not found`);
+      for(const [nid, node] of Object.entries(algo.nodes)){
+        if(!node.type) errors.push(`${id}/${nid}: missing type`);
+        if(node.type === "question"){
+          if(!node.text || !Array.isArray(node.answers) || node.answers.length===0) errors.push(`${id}/${nid}: invalid question`);
+          for(const a of node.answers){
+            if(!a.next) errors.push(`${id}/${nid}: answer missing next`);
+            if(a.next !== "end" && !algo.nodes[a.next]) errors.push(`${id}/${nid}: next '${a.next}' not found`);
+          }
+        }
+        if(node.type === "action"){
+          if(!Array.isArray(node.steps) || node.steps.length===0) errors.push(`${id}/${nid}: action missing steps`);
+          if(!Array.isArray(node.donts)) errors.push(`${id}/${nid}: action missing donts array`);
+        }
+      }
+    }
+    return errors;
+  }
+  const DEBUG_ERRORS = validateAlgorithms();
+
+  // =========================
+  // Navigation
+  // =========================
+  function go(screen, payload={}){
+    stopTimer();
+    state.screen = screen;
+    Object.assign(state, payload);
+    render();
+  }
+
+  function startAlgo(algoId){
+    stopTimer();
+    if(!ALGORITHMS[algoId]){
+      console.warn("Unknown algorithm:", algoId);
+      go("list");
+      return;
+    }
+    state.algoId = algoId;
+    const algo = ALGORITHMS[algoId];
+    state.nodeId = algo.entry;
+    state.history = [algo.entry];
+    state.screen = "run";
+    render();
+  }
+
+  function answer(nextId){
+    stopTimer();
+    if(nextId === "end" || nextId === null || nextId === undefined){
+      // scenario finished
+      go("list");
+      return;
+    }
+    state.nodeId = nextId;
+    state.history.push(nextId);
+    render();
+  }
+
+  function back(){
+    stopTimer();
+    if(state.history.length <= 1) return;
+    state.history.pop();
+    state.nodeId = state.history[state.history.length-1];
+    render();
+  }
+
+  function header(title, subtitle, leftBtn){
+    return createEl("div",{class:"topbar"},[
+      createEl("div",{class:"topbarInner safe"},[
+        leftBtn || createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("home")},["← Домой"]),
+        createEl("div",{class:"brand"},[
+          createEl("div",{class:"logo","aria-hidden":"true"},[]),
+          createEl("div",{class:"brandTitle"},[
+            createEl("strong",{},[title || "МедПо"]),
+            createEl("span",{},[subtitle || "Алгоритмы первой помощи"])
+          ])
+        ])
+      ])
+    ]);
+  }
+
+  // =========================
+  // UI helpers
+  // =========================
+  function mkInfoCard(tagClass, tagText, title, text){
+    const c = createEl("div",{class:"card"},[
+      createEl("div",{class:"tag " + (tagClass||"")},[tagText]),
+      createEl("h2",{},[title]),
+      text ? createEl("p",{},[text]) : null
+    ].filter(Boolean));
+    return c;
+  }
+
+  // =========================
+  // Render
+  // =========================
+  function render(){
+    const app = document.getElementById("app");
+    app.innerHTML = "";
+
+    if(DEBUG_ERRORS.length){
+      app.appendChild(createEl("div",{class:"card cardSoft"},[
+        createEl("div",{class:"tag tagWarn"},["⚠️ Debug: есть ошибки в алгоритмах"]),
+        createEl("pre",{class:"mono"},[DEBUG_ERRORS.slice(0,6).join("\n")]),
+        createEl("button",{class:"btn btnSmall btnPrimary", onclick:()=>go("debug")},["Открыть дебаг", createEl("span",{class:"chev"},["›"])])
+      ]));
+    }
+
+    // HOME
+    if(state.screen === "home"){
+      app.appendChild(header("МедПо", "Первая помощь (офлайн MVP)"));
+
+      const page = createEl("div",{class:"page"},[]);
+      const main = createEl("div",{class:"col"},[]);
+      const aside = createEl("div",{class:"col"},[]);
+
+      main.appendChild(createEl("div",{class:"card"},[
+        createEl("h1",{},["Быстро. Пошагово. Без диагноза."]),
+        createEl("p",{},["Если есть угроза жизни — сразу звоните 112. Приложение помогает с действиями по наблюдаемым признакам."])
+      ]));
+
+      aside.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["🚦 Быстрая оценка (Triage)"]),
+        createEl("p",{},["3 вопроса, чтобы понять, нужна ли экстренная помощь прямо сейчас."]),
+        createEl("button",{class:"btn btnDanger", onclick:()=>go("triage")},["Начать оценку"])
+      ]));
+
+      aside.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["📋 Сценарии"]),
+        createEl("p",{},["Выберите ситуацию. Всё работает офлайн, без сервера."]),
+        createEl("button",{class:"btn btnPrimary", onclick:()=>go("list")},["Открыть список ситуаций", createEl("span",{class:"chev"},["›"])])
+      ]));
+
+      main.appendChild(createEl("div",{class:"card cardSoft"},[
+        createEl("div",{class:"tag"},["ℹ️ Важно"]),
+        createEl("p",{},["Не давайте лекарства по собственной инициативе и не рискуйте собой. При сомнениях — лучше звонить 112."])
+      ]));
+
+
+      aside.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["🧩 Рекомендации"]),
+        createEl("p",{},["20 коротких правил, которые помогают не ошибиться в первые минуты."]),
+        createEl("button",{class:"btn btnPrimary", onclick:()=>go("tips")},["Открыть рекомендации", createEl("span",{class:"chev"},["›"])])
+      ]));
+
+
+      page.appendChild(main);
+      page.appendChild(aside);
+      app.appendChild(page);
+      return;
+    }
+
+    // DEBUG
+    if(state.screen === "debug"){
+      app.appendChild(header("Дебаг", "Проверка связности алгоритмов",
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("home")},["← Назад"])
+      ));
+
+      app.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["Дебаг-отчёт"]),
+        DEBUG_ERRORS.length
+          ? createEl("div",{},[
+              createEl("p",{},["Найдены проблемы:"]),
+              createEl("pre",{class:"mono"},[DEBUG_ERRORS.join("\n")])
+            ])
+          : createEl("p",{},["Ошибок не найдено. Алгоритмы связаны корректно."])
+      ]));
+
+      app.appendChild(createEl("div",{class:"card cardSoft"},[
+        createEl("h2",{},["Список алгоритмов"]),
+        createEl("pre",{class:"mono"},[Object.keys(ALGORITHMS).map(id=>`• ${id}`).join("\n")])
+      ]));
+      return;
+    }
+
+    // TRIAGE
+    if(state.screen === "triage"){
+      app.appendChild(header("Triage", "Быстрая оценка состояния",
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("home")},["← Назад"])
+      ));
+
+      app.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["Ответьте на 3 вопроса"]),
+        createEl("p",{},["При критических признаках появится кнопка 112 и рекомендованный сценарий."])
+      ]));
+
+      const triageState = state._triage || { conscious:null, breathing:null, bleeding:null };
+      function setTriage(key, val){ state._triage = {...triageState, [key]: val}; render(); }
+
+      function triageBlock(title, key){
+        const labels = { yes:"Да", no:"Нет", unknown:"Не знаю" };
+        return createEl("div",{class:"card"},[
+          createEl("h2",{},[title]),
+          createEl("div",{class:"gridFill"},[
+            ...["yes","no","unknown"].map(v => createEl("button", {
+              class: "btn " + (triageState[key]===v ? "btnPrimary" : ""),
+              onclick: ()=>setTriage(key, v),
+              "aria-pressed": triageState[key]===v ? "true" : "false"
+            },[
+              labels[v] + (triageState[key]===v ? " ✓" : ""),
+              createEl("span",{class:"chev"},[triageState[key]===v ? "●" : "›"])
+            ]))
+          ])
+        ]);
+      }
+
+      // Decision
+      let recommend = null;
+      let callNow = false;
+      let why = "";
+
+      if(triageState.breathing === "no" || (triageState.conscious !== "yes" && triageState.breathing === "unknown")){
+        recommend = "cpr_aed";
+        callNow = true;
+        why = "Нет нормального дыхания / неизвестно дыхание при отсутствии сознания.";
+      }
+      if(triageState.bleeding === "yes"){ 
+        recommend = "bleeding";
+        callNow = true;
+        why = "Сильное кровотечение требует срочных действий и вызова помощи.";
+      }
+
+      const recCard = createEl("div",{class:"card"},[
+        callNow
+          ? createEl("div",{class:"tag tagDanger"},["🔴 Рекомендуется вызвать 112 сейчас"])
+          : createEl("div",{class:"tag tagOk"},["✅ Нет явного критического признака по ответам"]),
+        why ? createEl("p",{},["Почему: " + why]) : null,
+        callNow ? createEl("button",{class:"btn btnDanger", onclick:tel112},["Позвонить 112"]) : null,
+        createEl("div",{class:"grid"},[
+          createEl("button",{class:"btn btnPrimary", onclick:()=>go("list")},["Выбрать ситуацию", createEl("span",{class:"chev"},["›"])]),
+          recommend
+            ? createEl("button",{class:"btn", onclick:()=>startAlgo(recommend)},["Открыть рекомендованный сценарий", createEl("span",{class:"chev"},["›"])])
+            : createEl("button",{class:"btn", disabled:true},["Рекомендации появятся после ответов"])
+        ])
+      ].filter(Boolean));
+
+      const page = createEl("div",{class:"page"},[]);
+      const left = createEl("div",{class:"col"},[]);
+      const right = createEl("div",{class:"col"},[]);
+
+      left.appendChild(triageBlock("В сознании?", "conscious"));
+      left.appendChild(triageBlock("Дышит нормально?", "breathing"));
+      left.appendChild(triageBlock("Есть ли сильное кровотечение?", "bleeding"));
+
+      right.appendChild(createEl("div",{class:"bottomBar"},[
+        createEl("div",{class:"bottomBarInner"},[recCard])
+      ]));
+
+      page.appendChild(left);
+      page.appendChild(right);
+      app.appendChild(page);
+      return;
+    }
+
+    // LIST
+    if(state.screen === "list"){
+      app.appendChild(header("Сценарии", "Выберите ситуацию",
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("home")},["← На главную"])
+      ));
+
+      const q = (state.listQuery || "").trim().toLowerCase();
+      const cat = state.listCategory || "all";
+
+      const all = Object.values(ALGORITHMS)
+        .map(a => ({ id: a.id, title: a.title, category: scenarioCategory(a.id, a.title) }))
+        .sort((a,b)=>a.title.localeCompare(b.title, "ru"));
+
+      const categories = ["all", ...Array.from(new Set(all.map(x=>x.category)))];
+      const filtered = all.filter(x => (cat==="all" || x.category===cat) && (!q || x.title.toLowerCase().includes(q)));
+
+      // keep selection stable
+      if(!state.listSelected || !filtered.find(x=>x.id===state.listSelected)){
+        state.listSelected = filtered.length ? filtered[0].id : null;
+      }
+
+      const searchCard = createEl("div",{class:"card"},[
+        createEl("h2",{},["🔎 Поиск и фильтры"]),
+        createEl("input",{
+          class:"input",
+          placeholder:"Поиск по сценариям…",
+          type:"search",
+          value: state.listQuery || ""
+        }),
+        createEl("div",{class:"chipRow"},[
+          ...categories.map(c=>{
+            const label = (c==="all") ? "Все" : c;
+            const chip = createEl("button",{class:"chip "+(state.listCategory===c?"chipActive":""), type:"button"},[label]);
+            chip.addEventListener("click", ()=>{
+              state.listCategory = c;
+              render();
+            });
+            return chip;
+          })
+        ]),
+        createEl("p",{},[`Показано: ${filtered.length} из ${all.length}`])
+      ]);
+
+      // wire input
+      searchCard.querySelector("input").addEventListener("input",(e)=>{
+        state.listQuery = e.target.value;
+        render();
+      });
+
+      // list (left)
+      const listWrap = createEl("div",{class:"card cardSoft cardFill"},[
+        createEl("h2",{},["📋 Список"]),
+      ]);
+      const listGrid = createEl("div",{class:"gridFill"},[]);
+      filtered.forEach(item=>{
+        const active = (item.id === state.listSelected);
+        const b = createEl("button",{class:"btn "+(active?"btnPrimary":""), type:"button"},[
+          item.title,
+          createEl("span",{class:"chev"},["›"])
+        ]);
+        b.addEventListener("click", ()=>{
+          if(isWide()){
+            state.listSelected = item.id;
+            render();
+          } else {
+            startAlgo(item.id);
+          }
+        });
+        listGrid.appendChild(b);
+      });
+      listWrap.appendChild(createEl("div",{class:"fill"},[listGrid]));
+
+      // right preview (desktop)
+      const previewWrap = createEl("div",{class:"stickyCol"},[]);
+      if(state.listSelected){
+        const a = ALGORITHMS[state.listSelected];
+        previewWrap.appendChild(createEl("div",{class:"card"},[
+          createEl("div",{class:"tag"},["Предпросмотр"]),
+          createEl("h2",{},[a.title]),
+          createEl("p",{},["Откройте сценарий и следуйте шагам. При угрозе жизни — звоните 112."]),
+          createEl("div",{class:"row"},[
+            createEl("button",{class:"btn btnPrimary", onclick:()=>startAlgo(a.id)},["Открыть сценарий", createEl("span",{class:"chev"},["›"])]),
+            createEl("button",{class:"btn btnSmall btnDanger", onclick:tel112},["112"])
+          ])
+        ]));
+      } else {
+        previewWrap.appendChild(createEl("div",{class:"card"},[
+          createEl("div",{class:"tag tagWarn"},["Нет результатов"]),
+          createEl("p",{},["Попробуйте изменить поиск или фильтр."])
+        ]));
+      }
+
+      const hint = createEl("div",{class:"card cardSoft"},[
+        createEl("div",{class:"tag"},["ℹ️ Подсказка"]),
+        createEl("p",{},["Если ситуация не из списка или вы сомневаетесь — начните с Triage."])
+      ,
+        createEl("div",{class:"row"},[
+          createEl("button",{class:"btn btnSmall btnPrimary", onclick:()=>go("tips")},["Рекомендации"]),
+          createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("triage")},["Triage"])
+        ])
+      ]);
+
+      if(isWide()){
+        const shell = createEl("div",{class:"listShell"},[]);
+        const leftCol = createEl("div",{class:"col"},[]);
+        leftCol.appendChild(searchCard);
+        leftCol.appendChild(listWrap);
+        leftCol.appendChild(hint);
+
+        const rightCol = createEl("div",{class:"col"},[]);
+        rightCol.appendChild(previewWrap);
+
+        shell.appendChild(leftCol);
+        shell.appendChild(rightCol);
+        app.appendChild(shell);
+      } else {
+        app.appendChild(searchCard);
+        app.appendChild(listWrap);
+        app.appendChild(hint);
+      }
+      return;
+    }
+
+    
+    // TIPS
+    if(state.screen === "tips"){
+      app.appendChild(header("Рекомендации", "Короткие правила первой помощи",
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("home")},["← На главную"])
+      ));
+
+      app.appendChild(createEl("div",{class:"card"},[
+        createEl("div",{class:"tag"},["Памятка"]),
+        createEl("h2",{},["20 рекомендаций"]),
+        createEl("p",{},["Эти правила помогают действовать спокойнее и безопаснее."])
+      ]));
+
+      app.appendChild(createEl("div",{class:"card"},[
+        createEl("h2",{},["Список"]),
+        createEl("ol",{html: RECOMMENDATIONS.map(x=>`<li>${x}</li>`).join("")})
+      ]));
+
+      app.appendChild(createEl("div",{class:"row"},[
+        createEl("button",{class:"btn btnSmall btnPrimary", onclick:()=>go("triage")},["Перейти к Triage"]),
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("list")},["Сценарии"]),
+        createEl("button",{class:"btn btnSmall btnDanger", onclick:tel112},["112"])
+      ]));
+
+      return;
+    }
+
+// RUN
+    if(state.screen === "run"){
+      const algo = ALGORITHMS[state.algoId];
+      let node = null;
+      try{
+        node = getNode(algo, state.nodeId);
+      } catch(e){
+        // defensive: corrupted history or 'end'
+        go("list");
+        return;
+      }
+
+      app.appendChild(header(algo.title, algo.disclaimer,
+        createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>go("list")},["← Сценарии"])
+      ));
+
+      app.appendChild(createEl("div",{class:"card cardSoft"},[
+        createEl("div",{class:"tag"},[`Шаг: ${state.history.length}`]),
+        createEl("p",{},["Следуйте шагам. При ухудшении состояния — звоните 112."])
+      ]));
+
+      if(node.type === "question"){
+        app.appendChild(createEl("div",{class:"card"},[
+          createEl("h2",{},[node.text]),
+          createEl("div",{class:"gridFill"},[
+            ...node.answers.map(a=>createEl("button",{class:"btn btnPrimary", onclick:()=>answer(a.next)},[a.label, createEl("span",{class:"chev"},["›"])]))
+          ])
+        ]));
+
+        app.appendChild(createEl("div",{class:"row"},[
+          createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>back(), disabled: state.history.length<=1},["← Назад"]),
+          createEl("button",{class:"btn btnSmall btnPrimary", onclick:tel112},["112"])
+        ]));
+        return;
+      }
+
+      if(node.type === "action"){
+        const leftCol = createEl("div",{class:"col"},[]);
+        const rightCol = createEl("div",{class:"col"},[]);
+        const split = createEl("div",{class:"split"},[leftCol, rightCol]);
+
+        if(node.urgency === "call_112"){
+          const reason = node.call?.reason || "Есть угроза жизни.";
+          leftCol.appendChild(createEl("div",{class:"card"},[
+            createEl("div",{class:"tag tagDanger"},["🔴 Экстренно"]),
+            createEl("h2",{},["Позвоните 112"]),
+            createEl("p",{},[reason]),
+            createEl("button",{class:"btn btnDanger", onclick:tel112},["Позвонить 112"])
+          ]));
+        }
+
+        leftCol.appendChild(createEl("div",{class:"card"},[
+          createEl("h2",{},["✅ Что делать"]),
+          createEl("ol",{html: node.steps.map(s=>`<li>${s}</li>`).join("")})
+        ]));
+
+        rightCol.appendChild(createEl("div",{class:"card"},[
+          createEl("h2",{},["⛔ Нельзя"]),
+          createEl("ul",{html: (node.donts||[]).map(s=>`<li>${s}</li>`).join("")})
+        ]));
+
+        if(node.timer){
+          const t = state.timer;
+          leftCol.appendChild(createEl("div",{class:"card"},[
+            createEl("h2",{},["⏱ Таймер"]),
+            createEl("p",{},[node.timer.label]),
+            createEl("div",{class:"tag " + (t.running ? "tagWarn":"")},[ t.running ? `Идёт: ${formatTime(t.remaining)}` : "Остановлен" ]),
+            createEl("div",{class:"grid two"},[
+              createEl("button",{class:"btn btnPrimary", onclick:()=>startTimer(node.timer.seconds, node.timer.label, !!node.timer.repeat)},[t.running ? "Перезапустить" : "Старт", createEl("span",{class:"chev"},["›"])]),
+              createEl("button",{class:"btn btnGhost", onclick:()=>{ stopTimer(); render(); }},["Стоп"])
+            ])
+          ]));
+        }
+
+        if(node.dispatcher && node.dispatcher.length){
+          rightCol.appendChild(createEl("div",{class:"card cardSoft"},[
+            createEl("h2",{},["📞 Что сказать диспетчеру"]),
+            createEl("ul",{html: node.dispatcher.map(s=>`<li>${s}</li>`).join("")})
+          ]));
+        }
+
+        rightCol.appendChild(createEl("div",{class:"card cardSoft"},[
+          createEl("h2",{},["Когда прекратить помощь"]),
+          createEl("ul",{html: (node.stop||[]).map(s=>`<li>${s}</li>`).join("")})
+        ]));
+
+        app.appendChild(split);
+
+        app.appendChild(createEl("div",{class:"row"},[
+          createEl("button",{class:"btn btnSmall btnGhost", onclick:()=>back(), disabled: state.history.length<=1},["← Назад"]),
+          createEl("button",{class:"btn btnSmall btnPrimary", onclick:tel112},["Позвонить 112"])
+        ]));
+        return;
+      }
+    }
+  }
+window.addEventListener('resize', ()=>{ render(); });
+  render();
+
+  </script>
+</body>
+</html>
